@@ -136,22 +136,49 @@
                 form.onsubmit = async (e) => {
                   e.preventDefault();
                   try {
+                    // Get JWT token from localStorage or prompt user to login
+                    const token = localStorage.getItem('token');
+                    if (!token) {
+                      alert('Please login first!');
+                      window.location.href = '/api/auth/login';
+                      return;
+                    }
+
                     const { data } = await axios.post("/api/url/shorten", {
                       longUrl: urlInput.value
+                    }, {
+                      headers: {
+                        'Authorization': `Bearer ${token}`
+                      }
                     });
-                    if (data.shortUrl) {
+                    
+                    if (data.data && data.data.shortUrl) {
+                      const url = data.data;
                       contentDiv.innerHTML = `
-                      <p>Here is your short URL:</p>
-                      <div class="box" style="display: flex; align-items: center; margin-bottom: 10px;">
-                        <a href="${data.shortUrl}" style="text-decoration: none; color: #000; font-weight: bold;">${data.shortUrl}</a>
-                        <i class="fa-regular fa-copy" style="margin-left: 10px; color: #000;"></i>
+                      <p style="color: #ebe8e8; margin-bottom: 20px;">Here is your short URL:</p>
+                      <div class="box" style="display: flex; align-items: center; justify-content: center; margin-bottom: 20px; flex-wrap: wrap; gap: 10px;">
+                        <a href="${url.shortUrl}" target="_blank" style="text-decoration: none; color: #4CAF50; font-weight: bold; font-size: 18px;">${url.shortUrl}</a>
+                        <button onclick="navigator.clipboard.writeText('${url.shortUrl}')" style="background-color: #4CAF50; color: white; border: none; padding: 8px 15px; border-radius: 5px; cursor: pointer;">Copy</button>
                       </div>
-                      <div class="qr-box">
-                        <img src="/api/url/image/${data.shortId}" style="max-width: 200px;">
+                      <div class="qr-box" style="text-align: center;">
+                        <p style="color: #ebe8e8; margin-bottom: 10px;">QR Code:</p>
+                        <img src="/api/url/qr/${url.shortId}" alt="QR Code" style="max-width: 200px; border: 2px solid #4CAF50; border-radius: 5px; padding: 10px; background: white;">
+                      </div>
+                      <div style="margin-top: 20px;">
+                        <button onclick="location.reload()" style="background-color: #4CAF50; color: white; border: none; padding: 10px 20px; border-radius: 5px; cursor: pointer;">Shorten Another URL</button>
                       </div>`;
+                    } else {
+                      contentDiv.innerHTML = `<p style="color: #ff6b6b;">Error: ${data.message || 'Failed to shorten URL'}</p>`;
                     }
-                  } catch (error) {
-                    console.log(error);
+                  } catch (error: any) {
+                    console.error(error);
+                    const errorMessage = error.response?.data?.message || error.message || 'An error occurred';
+                    contentDiv.innerHTML = `<p style="color: #ff6b6b;">Error: ${errorMessage}</p>`;
+                    if (error.response?.status === 401) {
+                      setTimeout(() => {
+                        window.location.href = '/api/auth/login';
+                      }, 2000);
+                    }
                   }
                 }
               </script>

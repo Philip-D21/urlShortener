@@ -1,8 +1,8 @@
 import mongoose from 'mongoose';
 import validator from 'validator';
+import { IUser } from '../types';
 
-
-export const User = new mongoose.Schema({
+const userSchema = new mongoose.Schema<IUser>({
   username: {
     type: String,
     required: true,
@@ -12,7 +12,7 @@ export const User = new mongoose.Schema({
     unique: true,
     required: [true, 'Please provide email'],
     validate: {
-      validator: validator.isEmail,
+      validator: (value: string) => validator.isEmail(value),
       message: 'Please provide a valid email',
     },
   },
@@ -23,5 +23,4 @@ export const User = new mongoose.Schema({
 }, { timestamps: true }
 );
 
-
-// module.exports = mongoose.model('User', userSchema);
+export const User = mongoose.model<IUser>('User', userSchema);

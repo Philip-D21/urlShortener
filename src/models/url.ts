@@ -1,7 +1,7 @@
 import mongoose from 'mongoose';
+import { IUrl } from '../types';
 
-
-export const Url = new mongoose.Schema({
+const urlSchema = new mongoose.Schema<IUrl>({
   shortUrl: {
     type: String,
     required: [true, "Please provide short Url"]
@@ -26,13 +26,9 @@ export const Url = new mongoose.Schema({
   customUrl: {
     type: String,
     unique: true,
+    sparse: true,
   },
-},
-
+}, { timestamps: true }
 );
 
-
-
-
-
-// module.exports = mongoose.model('Url', urlSchema);
+export const Url = mongoose.model<IUrl>('Url', urlSchema);
