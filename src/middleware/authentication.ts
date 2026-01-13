@@ -1,29 +1,28 @@
-const jwt = require("jsonwebtoken");
-require("dotenv").config();
-const User = require("../models/user");
+import { Request, Response, NextFunction } from 'express';
+import { AuthRequest } from '../types';
+import { AuthService } from '../services/authService';
 
+const authService = new AuthService();
 
-const authenticate = async (req, res, next) => {
+export const authenticate = async (
+  req: Request,
+  res: Response,
+  next: NextFunction
+): Promise<void | Response> => {
   const token = req.headers.authorization?.split(' ')[1];
 
   if (!token) {
-    return res.status(401).json({ message: "Please provide a JWT token" });
+    return res.status(401).json({ message: 'Please provide a JWT token' });
   }
 
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET);
-    req.user = decoded;
+    const decoded = authService.verifyToken(token);
+    (req as AuthRequest).user = decoded;
     next();
-  } catch (err) {
-    if (err.name === "TokenExpiredError") {
-      return res.status(401).json({ message: "Token has expired" });
+  } catch (error: any) {
+    if (error.message === 'Token has expired') {
+      return res.status(401).json({ message: error.message });
     }
-    return res.status(401).json({ message: "Invalid token" });
+    return res.status(401).json({ message: 'Invalid token' });
   }
-};
-
-
-
-module.exports = {
-  authenticate,
 };

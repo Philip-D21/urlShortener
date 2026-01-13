@@ -1,21 +1,18 @@
 import mongoose from 'mongoose';
+import { IClicks } from '../types';
 
-
-export const Clicks = new mongoose.Schema({
+const clicksSchema = new mongoose.Schema<IClicks>({
   urlId: {
     type: mongoose.Schema.Types.ObjectId,
-    ref: 'URL',
-
+    ref: 'Url',
   },
  createdAt: {
     type: Date,
-    default: Date.now(),
-    
+    default: Date.now,
   },
   ipAddress: {
     type: String,
   },
 });
 
-
-// module.exports = mongoose.model('Click', clickSchema);
+export const Clicks = mongoose.model<IClicks>('Clicks', clicksSchema);

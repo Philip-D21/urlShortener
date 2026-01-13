@@ -41,19 +41,31 @@
 </head>
 
 <body>
-  <h1>Welcome, <%= user.name %></h1>
+  <% if (user) { %>
+  <h1>Welcome, <%= user.username %></h1>
+  <% } else { %>
+  <h1>Link History</h1>
+  <% } %>
 
   <h2>Link History</h2>
 
-  <% if (urls.length === 0) { %>
+  <% if (typeof error !== 'undefined' && error) { %>
+  <p style="color: red;">Error: <%= error %></p>
+  <% } %>
+
+  <% if (!urls || urls.length === 0) { %>
   <p>No links found.</p>
   <% } else { %>
   <ul>
     <% urls.forEach((url) => { %>
     <li>
-      <p>Long URL: <%= url.longUrl %></p>
-      <p>Short URL: <%= url.shortUrl %></p>
-      <p>Clicks: <%= url.clicks %></p>
+      <p><strong>Long URL:</strong> <a href="<%= url.longUrl %>" target="_blank"><%= url.longUrl %></a></p>
+      <p><strong>Short URL:</strong> <a href="<%= url.shortUrl %>" target="_blank"><%= url.shortUrl %></a></p>
+      <p><strong>Clicks:</strong> <%= url.clicks || 0 %></p>
+      <% if (url.shortId) { %>
+      <p><strong>QR Code:</strong> <a href="/api/url/qr/<%= url.shortId %>" target="_blank">View QR Code</a></p>
+      <% } %>
+      <hr>
     </li>
     <% }); %>
   </ul>
